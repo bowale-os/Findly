@@ -1,0 +1,30 @@
+Flask>=2.3.0
+Flask-CORS>=4.0.0
+python-dotenv>=1.0.0
+Werkzeug>=2.3.0
+
+# Supabase
+supabase>=2.0.0
+postgrest>=0.13.0
+
+# Vector Database
+qdrant-client>=1.7.0
+
+# Document Processing
+PyPDF2>=3.0.0
+python-multipart>=0.0.6
+Pillow>=10.0.0
+
+# AI & Embeddings
+sentence-transformers>=2.2.0
+torch>=2.0.0
+transformers>=4.35.0
+
+# HTTP & Utilities
+requests>=2.31.0
+httpx>=0.25.0
+
+# Development
+pytest>=7.4.0
+black>=23.11.0
+flake8>=6.1.0

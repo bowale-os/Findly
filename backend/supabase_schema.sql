@@ -7,20 +7,27 @@ CREATE TABLE IF NOT EXISTS documents (
     user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
     filename VARCHAR(255) NOT NULL,
     original_filename VARCHAR(255) NOT NULL,
-    file_path TEXT NOT NULL,
+    s3_object_key VARCHAR(500) NOT NULL, -- S3 object key for the file
     file_size INTEGER NOT NULL,
     file_type VARCHAR(50) NOT NULL,
+    status VARCHAR(20) DEFAULT 'uploaded' CHECK (status IN ('uploaded', 'processing', 'processed', 'failed')),
+    processing_error TEXT,
+    chunk_count INTEGER DEFAULT 0,
     uploaded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    processed_at TIMESTAMP WITH TIME ZONE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS document_chunks (
     id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
     document_id UUID REFERENCES documents(id) ON DELETE CASCADE,
-    chunk_text TEXT NOT NULL,
     chunk_index INTEGER NOT NULL,
-    embedding_vector JSONB,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    chunk_length INTEGER NOT NULL, -- Length of the chunk text
+    chunk_hash VARCHAR(64) NOT NULL, -- SHA-256 hash of chunk text for deduplication
+    vector_id VARCHAR(255), -- ID in vector database (Qdrant)
+    metadata JSONB, -- Additional metadata like page number, section, etc.
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(document_id, chunk_index)
 );
 
 CREATE TABLE IF NOT EXISTS chat_sessions (
@@ -35,13 +42,15 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     session_id UUID REFERENCES chat_sessions(id) ON DELETE CASCADE,
     message_type VARCHAR(20) NOT NULL CHECK (message_type IN ('user', 'assistant')),
     content TEXT NOT NULL,
-    citations JSONB,
+    citations JSONB, -- Store as [{"doc_id": "uuid", "chunk_index": 0, "chunk_hash": "hash"}]
     timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
 -- Create indexes for better performance
 CREATE INDEX IF NOT EXISTS idx_documents_user_id ON documents(user_id);
+CREATE INDEX IF NOT EXISTS idx_documents_status ON documents(status);
 CREATE INDEX IF NOT EXISTS idx_document_chunks_document_id ON document_chunks(document_id);
+CREATE INDEX IF NOT EXISTS idx_document_chunks_vector_id ON document_chunks(vector_id);
 CREATE INDEX IF NOT EXISTS idx_chat_sessions_user_id ON chat_sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_chat_messages_session_id ON chat_messages(session_id);
 

@@ -203,6 +203,8 @@ dist-ssr/
 
 # Qdrant
 qdrant_storage/
+qdrant_data/
+qdrant_logs/
 
 # AI/ML models (if you download them locally)
 models/
@@ -241,3 +243,48 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
+
+# Findly Project Specific
+# S3 and AWS credentials
+.aws/
+aws_credentials.json
+s3_config.json
+
+# Document processing temporary files
+temp_docs/
+processed_docs/
+chunk_cache/
+
+# Vector embeddings cache
+embeddings_cache/
+vector_cache/
+
+# Background processor logs
+processor_logs/
+background_logs/
+
+# Mistral API responses cache
+llm_cache/
+mistral_cache/
+
+# Docker volumes and data
+docker_data/
+qdrant_volumes/
+
+# Local development overrides
+local_config.py
+local_settings.py
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Test files
+test_uploads/
+test_documents/
+test_chunks/
+
+# Performance monitoring
+profiling/
+performance_logs/
